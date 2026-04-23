@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <h3 class="text-center">Login</h3>
+
+                {% if error %}
+                    <div class="alert alert-danger">
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="inputEmail">Email</label>
+                        <input type="email" id="inputEmail" name="email" class="form-control" value="{{ last_username }}" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="inputPassword">Password</label>
+                        <input type="password" id="inputPassword" name="password" class="form-control" required>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <div class="mb-3">
+                        <label for="roleSelect">Login as:</label>
+                        <select name="role" id="roleSelect" class="form-select">
+                            <option value="ROLE_CLIENT">Client</option>
+                            <option value="ROLE_DELIVERY">Delivery</option>
+                            <option value="ROLE_ADMIN">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

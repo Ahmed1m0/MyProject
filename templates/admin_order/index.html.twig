@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commandes{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #49589c, #764ba2);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            border: none;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .card-custom {
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-action {
+            border-radius: 8px;
+            padding: 0.4rem 1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        /* Badges */
+        .status-pending { background-color: #ffc107; color: #212529; }       /* jaune */
+        .status-assigned { background-color: #0d6efd; color: white; }       /* bleu */
+        .status-in_progress { background-color: #fd7e14; color: white; }    /* orange */
+        .status-delivered { background-color: #28a745; color: white; }      /* vert */
+
+        /* Inputs colorés */
+        .input-assigned { background-color: #d4e2ff; color: #0d6efd; font-weight: 500; }       /* bleu clair */
+        .input-in_progress { background-color: #ffe5b4; color: #fd7e14; font-weight: 500; }    /* orange clair */
+        .input-delivered { background-color: #d4edda; color: #155724; font-weight: 500; }     /* vert clair */
+
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <!-- Bouton retour -->
+        <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-secondary btn-action">
+            <i class="fas fa-arrow-left me-1"></i>Retour au dashboard
+        </a>
+
+        <!-- Header -->
+        <div class="mb-4">
+            <h2 class="text-center text-primary">Liste des Commandes</h2>
+            <p class="text-center text-muted">Gérez les commandes de vos clients et assignez les livreurs</p>
+        </div>
+
+        <!-- Card autour de la table -->
+        <div class="card card-custom p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Client</th>
+                        <th>Téléphone</th>
+                        <th>Adresse</th>
+                        <th>Produits</th>
+                        <th>Statut</th>
+                        <th>Livreur</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.client.firstName }} {{ order.client.lastName }}</td>
+                            <td>{{ order.client.numPhone }}</td>
+                            <td>{{ order.client.adresse }}</td>
+                            <td>
+                                {% if order.products is not empty %}
+                                    <ul class="mb-0">
+                                        {% for product in order.products %}
+                                            <li>{{ product.name }} - {{ product.formattedPrice }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <em>Aucun produit</em>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge
+                                    {% if order.status == 'pending' %}status-pending
+                                    {% elseif order.status == 'assigned' %}status-assigned
+                                    {% elseif order.status == 'in_progress' %}status-in_progress
+                                    {% elseif order.status == 'delivered' %}status-delivered
+                                    {% endif %}">
+                                    {{ order.status|capitalize }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ order.delivery ? order.delivery.firstName : 'Non assigné' }}
+                            </td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                     <form method="post" action="{{ path('admin_order_assign', {id: order.id}) }}">
+                                        <div class="input-group">
+                                            <select name="delivery_id" class="form-select form-select-sm" required>
+                                                <option value="">-- Choisir livreur --</option>
+                                                {% for delivery in deliveries %}
+                                                    <option value="{{ delivery.id }}">
+                                                        {{ delivery.firstName }} {{ delivery.lastName }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-primary">Assigner</button>
+                                        </div>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-success">Déjà assigné</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

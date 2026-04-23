@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Panier{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1031c8, #a24b69);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+</style>
+
+    <a href="{{ path('client_dashboard') }}" class="btn btn-outline-secondary mb-3">
+        <i class="fas fa-arrow-left me-1"></i> Précédent
+    </a>
+
+    <div class="container py-4">
+        <h2 class="mb-4">Mon Panier</h2>
+
+        {% if products is empty %}
+            <div class="alert alert-info">Votre panier est vide.</div>
+        {% else %}
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>Produit</th>
+                    <th>Type</th>
+                    <th>Prix</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% set total = 0 %}
+                {% for product in products %}
+                    {% set total = total + product.price %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.type }}</td>
+                        <td>{{ product.formattedPrice }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <p class="fw-bold text-end">Total : {{ total|number_format(2, ',', ' ') }} dh</p>
+
+            <form method="post" action="{{ path('client_cart_finalize') }}" class="text-end">
+                <button type="submit"
+                        class="btn btn-success"
+                    {% if not client.latitude or not client.longitude %} disabled {% endif %}>
+                    Finaliser la commande
+                </button>
+                <a href="{{ path('client_product_index') }}"
+                   class="btn btn-sm btn-outline-primary me-1">
+                    <i class="fas fa-plus"></i> Ajouter
+                </a>
+            </form>
+
+            {% if not client.latitude or not client.longitude %}
+                <div class="alert alert-warning mt-2">
+                    ⚠️ Vous devez partager votre localisation avant de passer commande.
+                </div>
+            {% endif %}
+
+        {% endif %}
+    </div>
+{% endblock %}

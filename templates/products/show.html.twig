@@ -1,0 +1,227 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} - DeliveryApp{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .product-detail-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .product-image-large {
+            height: 300px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .product-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .detail-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .detail-section:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-label i {
+            margin-right: 0.5rem;
+            width: 20px;
+        }
+
+        .status-indicator {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-unavailable {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-utensils text-primary me-2"></i>
+                        Détail du Produit
+                    </h1>
+                    <div>
+                        <a href="{{ path('product_edit', {'id': product.id}) }}" class="btn btn-warning me-2">
+                            <i class="fas fa-edit me-1"></i>Modifier
+                        </a>
+                        <a href="{{ path('product_index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="product-detail-card">
+                    <!-- En-tête du produit -->
+                    <div class="product-header">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h2 class="mb-2">{{ product.name }}</h2>
+                                <div class="mb-2">
+                                    <span class="badge badge-lg bg-light text-dark">{{ product.typeLabel }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="price-display">{{ product.formattedPrice }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image -->
+                    {% if product.image %}
+                        <div>
+                            <img src="{{ asset('uploads/products/' ~ product.image) }}"
+                                 alt="{{ product.name }}"
+                                 class="product-image-large">
+                        </div>
+                    {% endif %}
+
+                    <!-- Description -->
+                    {% if product.description %}
+                        <div class="detail-section">
+                            <div class="detail-label">
+                                <i class="fas fa-align-left text-info"></i>
+                                Description
+                            </div>
+                            <p class="mb-0">{{ product.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Informations détaillées -->
+                    <div class="detail-section">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-label">
+                                    <i class="fas fa-tag text-primary"></i>
+                                    Type
+                                </div>
+                                <p class="mb-3">{{ product.typeLabel }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="detail-label">
+                                    <i class="fas fa-check-circle text-info"></i>
+                                    Description
+                                </div>
+                                <p class="mb-3">
+                                    {% if product.isAvailable %}
+                                        <span class="status-indicator status-available">
+                                        <i class="fas fa-check me-1"></i>Disponible
+                                    </span>
+                                    {% else %}
+                                        <span class="status-indicator status-unavailable">
+                                        <i class="fas fa-times me-1"></i>Indisponible
+                                    </span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Actions rapides -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt text-warning me-2"></i>
+                            Actions rapides
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{{ path('product_edit', {'id': product.id}) }}" class="btn btn-warning">
+                                <i class="fas fa-edit me-2"></i>Modifier ce produit
+                            </a>
+                            <form method="post"
+                                  action="{{ path('product_delete', {'id': product.id}) }}"
+                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="fas fa-trash me-2"></i>Supprimer ce produit
+                                </button>
+                            </form>
+                            <a href="{{ path('product_new') }}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Nouveau produit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line text-info me-2"></i>
+                            Informations
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-12 mb-3">
+                                <div class="h2 text-primary mb-1">{{ product.formattedPrice }}</div>
+                                <small class="text-muted">Prix de vente</small>
+                            </div>
+                            <div class="col-12">
+                                <div class="h6 mb-1">
+                                    {% if product.isAvailable %}
+                                        <span class="text-success">✓ Disponible</span>
+                                    {% else %}
+                                        <span class="text-danger">✗ Indisponible</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">Description actuel</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+    php:
+        build:
+            context: ./docker/php
+        container_name: symfony_php
+        volumes:
+            - .:/var/www/html
+        working_dir: /var/www/html
+        depends_on:
+            - mysql
+
+    nginx:
+        image: nginx:alpine
+        container_name: symfony_nginx
+        ports:
+            - "8000:80"
+        volumes:
+            - .:/var/www/html
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - php
+
+    mysql:
+        image: mysql:8.0
+        container_name: symfony_mysql
+        environment:
+            MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+            MYSQL_DATABASE: livraison
+            MYSQL_USER: app
+        ports:
+            - "3306:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+
+volumes:
+    mysql_data:

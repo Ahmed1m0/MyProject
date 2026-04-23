@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Clients{% endblock %}
+
+{% block body %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #49589c, #764ba2);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+    <div class="container py-4">
+        <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-secondary btn-action">
+            <i class="fas fa-arrow-left me-1"></i>Retour au dashboard
+        </a>
+    </div>
+    <div class="container py-4">
+        <h2 class="mb-4">👤 Liste des Clients</h2>
+
+        <div class="card p-3">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Téléphone</th>
+                    <th>Email</th>
+                    <th>Adresse</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>{{ client.id }}</td>
+                        <td>{{ client.firstName }} {{ client.lastName }}</td>
+                        <td>{{ client.numPhone }}</td>
+                        <td>{{ client.email }}</td>
+                        <td>{{ client.adresse }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Aucun client trouvé</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

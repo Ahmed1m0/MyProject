@@ -1,0 +1,123 @@
+security:
+    password_hashers:
+        App\Entity\Client: { algorithm: auto }
+        App\Entity\Delivery: { algorithm: auto }
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_CLIENT, ROLE_DELIVERY]
+
+    providers:
+        # Define each provider separately at the same level
+        client_provider:
+            entity:
+                class: App\Entity\Client
+                property: email
+
+        delivery_provider:
+            entity:
+                class: App\Entity\Delivery
+                property: email
+
+        app_user_provider:
+            id: App\Security\UserProvider
+        # Then chain them together
+
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        client:
+            pattern: ^/client
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: client_login
+                check_path: client_login
+                success_handler: App\Security\LoginSuccessHandler
+                username_parameter: email
+                password_parameter: password
+                default_target_path: client_dashboard
+                enable_csrf: true
+                csrf_token_id: client_authenticate
+            logout:
+                path: client_logout
+                target: home
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                path: /client
+                always_remember_me: true
+
+        delivery:
+            pattern: ^/delivery
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: delivery_login
+                check_path: delivery_login
+                success_handler: App\Security\LoginSuccessHandler
+                username_parameter: email
+                password_parameter: password
+                default_target_path: delivery_dashboard
+                enable_csrf: true
+                csrf_token_id: delivery_authenticate
+            logout:
+                path: delivery_logout
+                target: home
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                path: /delivery
+                always_remember_me: true
+
+        admin:
+            pattern: ^/admin
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: admin_login
+                check_path: admin_login
+                username_parameter: email
+                password_parameter: password
+                default_target_path: admin_dashboard
+                enable_csrf: true
+                csrf_token_id: admin_authenticate
+            logout:
+                path: admin_logout
+                target: home
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                path: /admin
+                always_remember_me: true
+        main:
+            lazy: true
+            provider: app_user_provider
+
+    access_control:
+        - { path: ^/client/login, roles: PUBLIC_ACCESS }
+        - { path: ^/client/register, roles: PUBLIC_ACCESS }
+        - { path: ^/client, roles: ROLE_CLIENT }
+
+        - { path: ^/delivery/login, roles: PUBLIC_ACCESS }
+        - { path: ^/delivery/register, roles: PUBLIC_ACCESS }
+        - { path: ^/delivery, roles: ROLE_DELIVERY }
+
+        - { path: ^/admin/login, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+
+
+
+
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

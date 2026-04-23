@@ -1,0 +1,117 @@
+{% extends 'products/new.html.twig' %}
+
+{% block title %}Modifier Produit - DeliveryApp{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="form-container">
+                    <div class="form-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h1 class="h3 mb-0">
+                                <i class="fas fa-edit text-warning me-2"></i>
+                                Modifier "{{ product.name }}"
+                            </h1>
+                            <a href="{{ path('product_index') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Retour
+                            </a>
+                        </div>
+                    </div>
+
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                    <!-- Informations de base -->
+                    <div class="form-section">
+                        <h4 class="section-title">
+                            <i class="fas fa-info-circle text-primary"></i>
+                            Informations de base
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                {{ form_label(form.name) }}
+                                {{ form_widget(form.name) }}
+                                {{ form_errors(form.name) }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form_label(form.price) }}
+                                {{ form_widget(form.price) }}
+                                {{ form_errors(form.price) }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.description) }}
+                            {{ form_widget(form.description) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+                    </div>
+
+                    <!-- Classification -->
+                    <div class="form-section">
+                        <h4 class="section-title">
+                            <i class="fas fa-tags text-warning"></i>
+                            Classification
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.type) }}
+                                {{ form_widget(form.type) }}
+                                {{ form_errors(form.type) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image actuelle -->
+                    {% if product.image %}
+                        <div class="form-section">
+                            <h4 class="section-title">
+                                <i class="fas fa-image text-success"></i>
+                                Image actuelle
+                            </h4>
+                            <div class="mb-3">
+                                <img src="{{ asset('uploads/products/' ~ product.image) }}"
+                                     alt="{{ product.name }}"
+                                     class="img-thumbnail"
+                                     style="max-height: 200px;">
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Détails additionnels -->
+                    <div class="form-section">
+                        <h4 class="section-title">
+                            <i class="fas fa-cogs text-info"></i>
+                            Détails additionnels
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.image) }}
+                                {{ form_widget(form.image) }}
+                                {{ form_errors(form.image) }}
+                                <small class="form-text text-muted">Laissez vide pour conserver l'image actuelle</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form_widget(form.isAvailable) }}
+                                {{ form_label(form.isAvailable) }}
+                            </div>
+                            {{ form_errors(form.isAvailable) }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('product_index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save me-1"></i>Sauvegarder les modifications
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<h2>Nouvelle commande reçue 🚀</h2>
+
+<p>
+    Une nouvelle commande a été passée par :
+    <strong>{{ client.firstName }} {{ client.lastName }}</strong>.
+</p>
+
+<p><strong>Détails de la commande :</strong></p>
+<ul>
+    {% for product in order.products %}
+        <li>{{ product.name }} - {{ product.formattedPrice }}</li>
+    {% endfor %}
+</ul>

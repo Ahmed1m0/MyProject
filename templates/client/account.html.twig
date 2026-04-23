@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Compte{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        background: linear-gradient(135deg, #ffffff, #a24b6c);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+</style>
+
+    <div class="container mt-4">
+        <a href="{{ path('client_dashboard') }}" class="btn btn-outline-secondary mb-4">
+            <i class="bi bi-arrow-left me-1"></i> Retour
+        </a>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Mes informations</h4>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item"><strong>Nom :</strong> {{ client.firstName }} {{ client.lastName }}</li>
+                    <li class="list-group-item"><strong>Email :</strong> {{ client.email }}</li>
+                    <li class="list-group-item"><strong>Téléphone :</strong> {{ client.numPhone }}</li>
+                    <li class="list-group-item"><strong>Adresse :</strong> {{ client.adresse }}</li>
+                </ul>
+
+                {% if client.latitude and client.longitude %}
+                    <h5 class="mb-3">Ma localisation :</h5>
+                    <div id="map" class="shadow rounded" style="height: 400px; width: 100%;"></div>
+                {% else %}
+                    <p><em>Localisation non définie. Cliquez sur le bouton ci-dessous :</em></p>
+                    <form method="post" id="location-form">
+                        <input type="hidden" name="latitude" id="latitude">
+                        <input type="hidden" name="longitude" id="longitude">
+                        <button type="button" class="btn btn-primary" onclick="getLocation()">
+                            <i class="bi bi-geo-alt-fill me-1"></i> Partager ma position
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    document.getElementById('latitude').value = position.coords.latitude;
+                    document.getElementById('longitude').value = position.coords.longitude;
+                    document.getElementById('location-form').submit();
+                }, function(error) {
+                    alert("Impossible de récupérer votre position : " + error.message);
+                });
+            } else {
+                alert("La géolocalisation n'est pas supportée par votre navigateur.");
+            }
+        }
+
+        {% if client.latitude and client.longitude %}
+        // Afficher la carte
+        const map = L.map('map').setView([{{ client.latitude }}, {{ client.longitude }}], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+        L.marker([{{ client.latitude }}, {{ client.longitude }}])
+            .addTo(map)
+            .bindPopup("<strong>{{ client.firstName }} {{ client.lastName }}</strong>")
+            .openPopup();
+        {% endif %}
+    </script>
+{% endblock %}
